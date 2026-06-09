@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover, interactive-widget=overlays-content" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="theme-color" content="#0a0a0a" id="meta-theme-color" />
+  <title>Morph</title>
+  <link rel="icon" href="/favicon-v1780171558639.png" type="image/png" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon-v1780171558639.png" />
+  <link rel="manifest" href="/manifest.json" />
+  <!-- PWA splash screens (iOS standalone). iOS shows the matching PNG during
+       cold launch of an installed PWA — kills the "10s black screen" by
+       turning Stage 1 (WebView boot) into a visible splash. Each link must
+       match device-width / device-height / -webkit-device-pixel-ratio exactly
+       or iOS silently falls back to blank. -->
+  <link rel="apple-touch-startup-image" href="/splash-1290x2796.png" media="screen and (device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" />
+  <link rel="apple-touch-startup-image" href="/splash-1179x2556.png" media="screen and (device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" />
+  <link rel="apple-touch-startup-image" href="/splash-1170x2532.png" media="screen and (device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" />
+  <link rel="apple-touch-startup-image" href="/splash-1125x2436.png" media="screen and (device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" />
+  <link rel="apple-touch-startup-image" href="/splash-1242x2688.png" media="screen and (device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" />
+  <link rel="apple-touch-startup-image" href="/splash-828x1792.png"  media="screen and (device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" />
+  <link rel="apple-touch-startup-image" href="/splash-750x1334.png"  media="screen and (device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" />
+  <link rel="apple-touch-startup-image" href="/splash-640x1136.png"  media="screen and (device-width: 320px) and (device-height: 568px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" />
+  <style>@font-face { font-family: 'CloisterBlack'; src: url('/CloisterBlack.ttf'); }</style>
+  <!-- Perf hints (#2 from 2026-05-16 perf audit): early DNS + TLS for the fonts
+       subdomain. fonts.googleapis.com hosts the CSS, fonts.gstatic.com hosts the
+       actual font files — the previous preconnect only covered googleapis. -->
+  <link rel="dns-prefetch" href="//fonts.googleapis.com">
+  <link rel="dns-prefetch" href="//fonts.gstatic.com">
+  <link rel="preconnect" href="https://fonts.googleapis.com" crossorigin>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    /* ── Theme: Dark (default) ── */
+    :root, [data-theme="dark"] {
+      --bg-primary: #0a0a0a; --bg-secondary: #111; --bg-card: #1c1c1e;
+      --bg-elevated: rgba(28,28,30,0.92); --bg-overlay: rgba(0,0,0,0.5);
+      --bg-input: rgba(255,255,255,0.08); --bg-hover: rgba(255,255,255,0.06);
+      --text-primary: #fff; --text-secondary: #999; --text-tertiary: #666; --text-label: #8e8e93;
+      --border: rgba(255,255,255,0.08); --border-strong: rgba(255,255,255,0.10); --border-input: rgba(255,255,255,0.12);
+      --accent: #636AFF; --accent-bg: rgba(99,106,255,0.15);
+      --danger: #ff453a; --danger-bg: rgba(255,59,48,0.15); --danger-border: rgba(255,59,48,0.4);
+      --success: #30d158; --success-bg: rgba(48,209,88,0.12); --success-border: rgba(48,209,88,0.4);
+      --warning: #ff9f0a;
+      --bar-track: rgba(255,255,255,0.08); --bar-fill: rgba(255,255,255,0.3);
+      --scrollbar-thumb: rgba(255,255,255,0.15);
+      --font-body: -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+      --sunny-texture: none;
+      --pixel-scanlines: none;
+      color-scheme: dark;
+    }
+
+    /* ── Theme: Light ── */
+    [data-theme="light"] {
+      --bg-primary: #f5f0eb; --bg-secondary: #eae4dc; --bg-card: #faf7f4;
+      --bg-elevated: rgba(255,255,255,0.95); --bg-overlay: rgba(0,0,0,0.3);
+      --bg-input: rgba(0,0,0,0.05); --bg-hover: rgba(0,0,0,0.04);
+      --text-primary: #2a2420; --text-secondary: #6b5e54; --text-tertiary: #998b80; --text-label: #7a6e64;
+      --border: rgba(42,36,32,0.07); --border-strong: rgba(42,36,32,0.11); --border-input: rgba(42,36,32,0.13);
+      --accent: #B8907A; --accent-bg: rgba(184,144,122,0.14);
+      --danger: #ff3b30; --danger-bg: rgba(255,59,48,0.10); --danger-border: rgba(255,59,48,0.3);
+      --success: #34c759; --success-bg: rgba(52,199,89,0.10); --success-border: rgba(52,199,89,0.3);
+      --warning: #ff9500;
+      --bar-track: rgba(0,0,0,0.06); --bar-fill: rgba(0,0,0,0.2);
+      --scrollbar-thumb: rgba(0,0,0,0.15);
+      --font-body: -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+      --sunny-texture: none;
+      --pixel-scanlines: none;
+      color-scheme: light;
+    }
+
+    /* ── Theme: Sunny ── */
+    [data-theme="sunny"] {
+      --bg-primary: #f4ede1; --bg-secondary: #eae2d3; --bg-card: #f7f1e7;
+      --bg-elevated: rgba(245,240,232,0.95); --bg-overlay: rgba(42,36,32,0.3);
+      --bg-input: rgba(42,36,32,0.06); --bg-hover: rgba(42,36,32,0.04);
+      --text-primary: #2a2420; --text-secondary: #6b5d4f; --text-tertiary: #998a7a; --text-label: #8a7d6e;
+      --border: rgba(42,36,32,0.08); --border-strong: rgba(42,36,32,0.12); --border-input: rgba(42,36,32,0.15);
+      --accent: #b87333; --accent-bg: rgba(184,115,51,0.12);
+      --danger: #c44230; --danger-bg: rgba(196,66,48,0.10); --danger-border: rgba(196,66,48,0.3);
+      --success: #5a8a4a; --success-bg: rgba(90,138,74,0.10); --success-border: rgba(90,138,74,0.3);
+      --warning: #d4882a;
+      --bar-track: rgba(42,36,32,0.08); --bar-fill: rgba(42,36,32,0.2);
+      --scrollbar-thumb: rgba(42,36,32,0.15);
+      --font-body: 'Georgia', 'Times New Roman', serif;
+      --sunny-texture: url("data:image/svg+xml,%3Csvg width='300' height='300' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.06'/%3E%3C/svg%3E"), url("data:image/svg+xml,%3Csvg width='200' height='200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.4' numOctaves='2' seed='5' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)' opacity='0.04'/%3E%3C/svg%3E");
+      --pixel-scanlines: none;
+      color-scheme: light;
+    }
+
+    /* ── Theme: Brutalist — raw concrete industrial ── */
+    [data-theme="brutalist"] {
+      --bg-primary: #e8e4e0; --bg-secondary: #d8d4d0; --bg-card: #f0ece8;
+      --bg-elevated: rgba(240,236,232,0.98); --bg-overlay: rgba(0,0,0,0.4);
+      --bg-input: rgba(0,0,0,0.05); --bg-hover: rgba(0,0,0,0.04);
+      --text-primary: #1a1a1a; --text-secondary: #4a4a4a; --text-tertiary: #808080; --text-label: #5a5a5a;
+      --border: #1a1a1a; --border-strong: #000; --border-input: #1a1a1a;
+      --accent: #1a1a1a; --accent-bg: rgba(0,0,0,0.06);
+      --danger: #cc0000; --danger-bg: rgba(204,0,0,0.08); --danger-border: #cc0000;
+      --success: #006600; --success-bg: rgba(0,102,0,0.08); --success-border: #006600;
+      --warning: #cc6600;
+      --bar-track: rgba(0,0,0,0.08); --bar-fill: #1a1a1a;
+      --scrollbar-thumb: rgba(0,0,0,0.25);
+      --font-body: 'Helvetica Neue', 'Arial', system-ui, sans-serif;
+      --sunny-texture: none;
+      --pixel-scanlines: none;
+      color-scheme: light;
+    }
+
+/* ── Theme: Onyx — dark neumorphic, zero borders, dual shadows ── */
+    [data-theme="onyx"] {
+      --bg-primary: #28241e; --bg-secondary: #222018; --bg-card: #28241e;
+      --bg-elevated: rgba(40,36,30,0.98); --bg-overlay: rgba(0,0,0,0.5);
+      --bg-input: #242018; --bg-hover: rgba(255,255,255,0.02);
+      --text-primary: #d4ccc0; --text-secondary: #8a847a; --text-tertiary: #5a5650; --text-label: #7a746a;
+      --border: transparent; --border-strong: transparent; --border-input: transparent;
+      --accent: #a08a70; --accent-bg: rgba(160,138,112,0.10);
+      --danger: #b04040; --danger-bg: rgba(176,64,64,0.08); --danger-border: transparent;
+      --success: #508050; --success-bg: rgba(80,128,80,0.08); --success-border: transparent;
+      --warning: #a08040;
+      --bar-track: rgba(255,255,255,0.04); --bar-fill: rgba(255,255,255,0.14);
+      --scrollbar-thumb: rgba(255,255,255,0.08);
+      --font-body: 'SF Pro Rounded', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+      --sunny-texture: none;
+      --pixel-scanlines: none;
+      color-scheme: dark;
+    }
+
+    /* ── Theme: Clay — neumorphic soft-extruded, zero borders ── */
+    [data-theme="clay"] {
+      --bg-primary: #d8d0c8; --bg-secondary: #cec6be; --bg-card: #d8d0c8;
+      --bg-elevated: rgba(216,208,200,0.98); --bg-overlay: rgba(0,0,0,0.3);
+      --bg-input: #d0c8c0; --bg-hover: rgba(0,0,0,0.02);
+      --text-primary: #3a3430; --text-secondary: #6a6460; --text-tertiary: #9a9490; --text-label: #7a7470;
+      --border: transparent; --border-strong: transparent; --border-input: transparent;
+      --accent: #8a7060; --accent-bg: rgba(138,112,96,0.10);
+      --danger: #b04040; --danger-bg: rgba(176,64,64,0.08); --danger-border: transparent;
+      --success: #508050; --success-bg: rgba(80,128,80,0.08); --success-border: transparent;
+      --warning: #a08040;
+      --bar-track: rgba(0,0,0,0.06); --bar-fill: rgba(0,0,0,0.18);
+      --scrollbar-thumb: rgba(0,0,0,0.12);
+      --font-body: 'SF Pro Rounded', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+      --sunny-texture: none;
+      --pixel-scanlines: none;
+      color-scheme: light;
+    }
+
+    /* ── Theme: Terminal — CRT green phosphor ── */
+    [data-theme="terminal"] {
+      --bg-primary: #000000; --bg-secondary: #050505; --bg-card: #0a0a0a;
+      --bg-elevated: rgba(10,10,10,0.98); --bg-overlay: rgba(0,0,0,0.85);
+      --bg-input: rgba(0,255,60,0.04); --bg-hover: rgba(0,255,60,0.03);
+      --text-primary: #33ff44; --text-secondary: #20aa30; --text-tertiary: #107718; --text-label: #18cc28;
+      --border: rgba(0,255,60,0.15); --border-strong: rgba(0,255,60,0.25); --border-input: rgba(0,255,60,0.18);
+      --accent: #33ff44; --accent-bg: rgba(0,255,60,0.08);
+      --danger: #ff3333; --danger-bg: rgba(255,51,51,0.10); --danger-border: rgba(255,51,51,0.35);
+      --success: #33ff44; --success-bg: rgba(0,255,60,0.08); --success-border: rgba(0,255,60,0.30);
+      --warning: #ffaa00;
+      --bar-track: rgba(0,255,60,0.06); --bar-fill: rgba(0,255,60,0.30);
+      --scrollbar-thumb: rgba(0,255,60,0.12);
+      --font-body: 'VT323', 'Menlo', 'Courier New', monospace;
+      --sunny-texture: none;
+      --pixel-scanlines: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,0,0,0.15) 2px, rgba(0,0,0,0.15) 4px);
+      color-scheme: dark;
+    }
+
+    /* ── Theme: Noir — cinematic B&W film noir ── */
+    [data-theme="noir"] {
+      --bg-primary: #0a0a0a; --bg-secondary: #121212; --bg-card: #181818;
+      --bg-elevated: rgba(24,24,24,0.97); --bg-overlay: rgba(0,0,0,0.75);
+      --bg-input: rgba(255,255,255,0.04); --bg-hover: rgba(255,255,255,0.03);
+      --text-primary: #e8e4df; --text-secondary: #8a8680; --text-tertiary: #5a5854; --text-label: #706c68;
+      --border: rgba(255,255,255,0.06); --border-strong: rgba(255,255,255,0.10); --border-input: rgba(255,255,255,0.08);
+      --accent: #c8c0b4; --accent-bg: rgba(200,192,180,0.08);
+      --danger: #b04040; --danger-bg: rgba(176,64,64,0.10); --danger-border: rgba(176,64,64,0.30);
+      --success: #608060; --success-bg: rgba(96,128,96,0.08); --success-border: rgba(96,128,96,0.30);
+      --warning: #a09060;
+      --bar-track: rgba(255,255,255,0.04); --bar-fill: rgba(255,255,255,0.18);
+      --scrollbar-thumb: rgba(255,255,255,0.08);
+      --font-body: 'Georgia', 'Times New Roman', serif;
+      --sunny-texture: none;
+      --pixel-scanlines: none;
+      color-scheme: dark;
+    }
+
+    /* ── Theme: Stone — carved embossed, ridge borders, inset shadows, small-caps ── */
+    [data-theme="stone"] {
+      --bg-primary: #c8c0b4; --bg-secondary: #beb6aa; --bg-card: #c8c0b4;
+      --bg-elevated: rgba(200,192,180,0.98); --bg-overlay: rgba(0,0,0,0.3);
+      --bg-input: #c0b8ac; --bg-hover: rgba(0,0,0,0.03);
+      --text-primary: #3a3530; --text-secondary: #60584e; --text-tertiary: #8a8278; --text-label: #706860;
+      --border: rgba(60,52,44,0.30); --border-strong: rgba(60,52,44,0.45); --border-input: rgba(60,52,44,0.25);
+      --accent: #7a6a58; --accent-bg: rgba(122,106,88,0.12);
+      --danger: #a04040; --danger-bg: rgba(160,64,64,0.10); --danger-border: rgba(160,64,64,0.30);
+      --success: #508050; --success-bg: rgba(80,128,80,0.10); --success-border: rgba(80,128,80,0.25);
+      --warning: #a08040;
+      --bar-track: rgba(60,52,44,0.10); --bar-fill: rgba(60,52,44,0.25);
+      --scrollbar-thumb: rgba(60,52,44,0.18);
+      --font-body: 'Palatino', 'Georgia', 'Times New Roman', serif;
+      --sunny-texture: none;
+      --pixel-scanlines: none;
+      color-scheme: light;
+    }
+
+    /* ── Theme: Rust — industrial warm, tab-header cards ── */
+    [data-theme="rust"] {
+      --bg-primary: #120e0a; --bg-secondary: #1a1410; --bg-card: #201a14;
+      --bg-elevated: rgba(32,26,20,0.97); --bg-overlay: rgba(0,0,0,0.65);
+      --bg-input: rgba(200,140,80,0.06); --bg-hover: rgba(200,140,80,0.03);
+      --text-primary: #d4c4b0; --text-secondary: #9a8a78; --text-tertiary: #6a5e50; --text-label: #887868;
+      --border: rgba(200,140,80,0.12); --border-strong: rgba(200,140,80,0.20); --border-input: rgba(200,140,80,0.14);
+      --accent: #c08040; --accent-bg: rgba(192,128,64,0.12);
+      --danger: #c04030; --danger-bg: rgba(192,64,48,0.10); --danger-border: rgba(192,64,48,0.30);
+      --success: #50904a; --success-bg: rgba(80,144,74,0.08); --success-border: rgba(80,144,74,0.25);
+      --warning: #c08040;
+      --bar-track: rgba(200,140,80,0.06); --bar-fill: rgba(200,140,80,0.28);
+      --scrollbar-thumb: rgba(200,140,80,0.12);
+      --font-body: 'Menlo', 'SF Mono', 'Consolas', monospace;
+      --sunny-texture: none;
+      --pixel-scanlines: none;
+      color-scheme: dark;
+    }
+
+    /* Global input/textarea text + placeholder color — ensures visibility in all themes */
+    input, textarea { color: var(--text-primary); }
+    input::placeholder, textarea::placeholder { color: var(--text-tertiary); opacity: 1; }
+    html, body { margin: 0; padding: 0; background: var(--bg-primary); overflow: hidden; height: var(--real-h, 100%); overscroll-behavior: none; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+    [data-theme="brutalist"] body { background-color: #e8e4e0; background-image: url("data:image/svg+xml,%3Csvg width='400' height='400' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.025'/%3E%3C/svg%3E"); }
+    #root { height: var(--real-h, 100%); width: 100%; background: var(--bg-primary); color: var(--text-primary); font-family: var(--font-body); overflow: hidden; overscroll-behavior: none; position: relative; }
+    [data-theme="brutalist"] #root { background: transparent; }
+    #root::after { content: ''; position: fixed; inset: 0; background-image: var(--sunny-texture); background-repeat: repeat; pointer-events: none; z-index: 0; }
+    #root::before { content: ''; position: fixed; inset: 0; background-image: var(--pixel-scanlines); pointer-events: none; z-index: 9997; }
+    #root > * { position: relative; z-index: 1; }
+    /* Onyx: dark neumorphic — no borders, dual shadows, pillow shapes */
+    [data-theme="onyx"] body { background-color: #28241e; }
+    [data-theme="onyx"] #root { background: transparent; }
+    /* Clay: neumorphic — no borders, dual soft shadows, pillow shapes */
+    [data-theme="clay"] body { background-color: #d8d0c8; }
+    [data-theme="clay"] #root { background: transparent; }
+    [data-theme="clay"] * { border-radius: 24px !important; }
+    [data-theme="clay"] div[style*="bg-card"], [data-theme="clay"] div[style*="Card"] { border: none !important; background: #d8d0c8 !important; box-shadow: 8px 8px 16px rgba(0,0,0,0.12), -8px -8px 16px rgba(255,255,255,0.6) !important; border-radius: 24px !important; }
+    [data-theme="clay"] button { border: none !important; border-radius: 20px !important; background: #d8d0c8 !important; box-shadow: 4px 4px 10px rgba(0,0,0,0.10), -4px -4px 10px rgba(255,255,255,0.5); font-weight: 600; }
+    [data-theme="clay"] button:active { box-shadow: inset 3px 3px 8px rgba(0,0,0,0.10), inset -3px -3px 8px rgba(255,255,255,0.5); }
+    [data-theme="clay"] input, [data-theme="clay"] textarea { border: none !important; border-radius: 20px !important; background: #d0c8c0 !important; box-shadow: inset 3px 3px 6px rgba(0,0,0,0.08), inset -3px -3px 6px rgba(255,255,255,0.4); }
+    /* Noir: film grain, dramatic shadows, italic serif */
+    [data-theme="noir"] body { background-color: #0a0a0a; background-image: url("data:image/svg+xml,%3Csvg width='300' height='300' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E"); }
+    [data-theme="noir"] * { font-family: 'Georgia', 'Times New Roman', serif !important; }
+    [data-theme="noir"] div[style*="bg-card"], [data-theme="noir"] div[style*="Card"] { border: 1px solid rgba(255,255,255,0.05) !important; box-shadow: 0 20px 60px rgba(0,0,0,0.7), 0 4px 16px rgba(0,0,0,0.4) !important; border-radius: 4px !important; }
+    [data-theme="noir"] button { border: 1px solid rgba(255,255,255,0.08) !important; border-radius: 4px !important; font-style: italic; letter-spacing: 0.3px; }
+    [data-theme="noir"] input, [data-theme="noir"] textarea { border: 1px solid rgba(255,255,255,0.06) !important; border-radius: 4px !important; font-style: italic; }
+    /* Terminal: CRT scanlines, green glow, zero radius */
+    [data-theme="terminal"] body { background-color: #000; }
+    [data-theme="terminal"] * { border-radius: 0px !important; font-family: 'VT323', 'Menlo', 'Courier New', monospace !important; font-size: inherit; }
+    [data-theme="terminal"] div[style*="bg-card"], [data-theme="terminal"] div[style*="Card"] { border: 1px solid rgba(0,255,60,0.20) !important; box-shadow: 0 0 8px rgba(0,255,60,0.06), inset 0 0 20px rgba(0,255,60,0.02) !important; }
+    [data-theme="terminal"] button { border: 1px solid rgba(0,255,60,0.25) !important; text-transform: uppercase; letter-spacing: 1px; font-weight: 400; text-shadow: 0 0 6px rgba(0,255,60,0.4); }
+    [data-theme="terminal"] button:hover { box-shadow: 0 0 12px rgba(0,255,60,0.15); }
+    [data-theme="terminal"] input, [data-theme="terminal"] textarea { border: 1px solid rgba(0,255,60,0.20) !important; text-shadow: 0 0 4px rgba(0,255,60,0.3); }
+    [data-theme="terminal"] #root::before { content: ''; position: fixed; inset: 0; background-image: var(--pixel-scanlines); pointer-events: none; z-index: 9997; }
+    /* Stone: carved embossed, everything sunken into surface */
+    [data-theme="stone"] body { background-color: #c8c0b4; }
+    [data-theme="stone"] #root { background: transparent; }
+    [data-theme="stone"] * { border-radius: 8px !important; font-family: 'Palatino', 'Georgia', 'Times New Roman', serif !important; font-variant: small-caps; }
+    [data-theme="stone"] div[style*="bg-card"], [data-theme="stone"] div[style*="Card"] { border: 3px ridge rgba(60,52,44,0.35) !important; background: #c8c0b4 !important; box-shadow: inset 4px 4px 10px rgba(0,0,0,0.12), inset -2px -2px 6px rgba(255,255,255,0.30) !important; border-radius: 8px !important; }
+    [data-theme="stone"] button { border: 2px ridge rgba(60,52,44,0.30) !important; border-radius: 8px !important; font-variant: small-caps; letter-spacing: 1px; font-weight: 600; }
+    [data-theme="stone"] button:active { box-shadow: inset 2px 2px 6px rgba(0,0,0,0.15); }
+    [data-theme="stone"] input, [data-theme="stone"] textarea { border: 2px ridge rgba(60,52,44,0.25) !important; border-radius: 8px !important; box-shadow: inset 2px 2px 4px rgba(0,0,0,0.08), inset -1px -1px 3px rgba(255,255,255,0.20); }
+    [data-theme="onyx"] * { border-radius: 24px !important; }
+    [data-theme="onyx"] div[style*="bg-card"], [data-theme="onyx"] div[style*="Card"] { border: none !important; background: #28241e !important; box-shadow: 8px 8px 16px rgba(0,0,0,0.35), -8px -8px 16px rgba(255,255,255,0.04) !important; border-radius: 24px !important; }
+    [data-theme="onyx"] button { border: none !important; border-radius: 20px !important; background: #28241e !important; box-shadow: 4px 4px 10px rgba(0,0,0,0.30), -4px -4px 10px rgba(255,255,255,0.03); font-weight: 600; }
+    [data-theme="onyx"] button:active { box-shadow: inset 3px 3px 8px rgba(0,0,0,0.25), inset -3px -3px 8px rgba(255,255,255,0.02); }
+    [data-theme="onyx"] input, [data-theme="onyx"] textarea { border: none !important; border-radius: 20px !important; background: #242018 !important; box-shadow: inset 3px 3px 6px rgba(0,0,0,0.20), inset -3px -3px 6px rgba(255,255,255,0.02); }
+    /* Brutalist: zero radius, thick borders, heavy shadows, uppercase */
+    [data-theme="brutalist"] * { border-radius: 0px !important; font-family: 'Helvetica Neue', 'Arial', system-ui, sans-serif !important; }
+    [data-theme="brutalist"] div[style*="bg-card"], [data-theme="brutalist"] div[style*="Card"] { border: 3px solid #1a1a1a !important; box-shadow: 6px 6px 0 #1a1a1a !important; }
+    [data-theme="brutalist"] button { border: 2px solid #1a1a1a !important; text-transform: uppercase; letter-spacing: 1px; font-weight: 700; font-size: 12px !important; box-shadow: 3px 3px 0 #1a1a1a; }
+    [data-theme="brutalist"] button:active { box-shadow: 1px 1px 0 #1a1a1a; transform: translate(2px, 2px); }
+    [data-theme="brutalist"] input, [data-theme="brutalist"] textarea { border: 2px solid #1a1a1a !important; }
+    /* Rust: industrial, thick top-border accent, monospace */
+    [data-theme="rust"] body { background-color: #120e0a; background-image: url("data:image/svg+xml,%3Csvg width='300' height='300' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.02'/%3E%3C/svg%3E"); }
+    [data-theme="rust"] * { border-radius: 2px !important; font-family: 'Menlo', 'SF Mono', 'Consolas', monospace !important; }
+    [data-theme="rust"] div[style*="bg-card"], [data-theme="rust"] div[style*="Card"] { border: 1px solid rgba(200,140,80,0.10) !important; border-top: 4px solid rgba(200,140,80,0.40) !important; box-shadow: 0 4px 16px rgba(0,0,0,0.3) !important; border-radius: 2px !important; }
+    [data-theme="rust"] button { border: 1px solid rgba(200,140,80,0.16) !important; border-radius: 2px !important; text-transform: uppercase; letter-spacing: 0.8px; font-size: 12px !important; font-weight: 600; }
+    [data-theme="rust"] input, [data-theme="rust"] textarea { border: 1px solid rgba(200,140,80,0.14) !important; border-bottom: 2px solid rgba(200,140,80,0.30) !important; border-radius: 2px !important; }
+
+    /* ── Sunny mode: tree shadow video overlay ── */
+    [data-theme="sunny"] #sunny-shadow { display: block; }
+    #sunny-shadow {
+      display: none;
+      position: fixed; inset: 0; pointer-events: none; z-index: 9998;
+      overflow: hidden;
+    }
+    #sunny-shadow video {
+      position: absolute;
+      width: 100%; height: 100%;
+      object-fit: cover;
+      mix-blend-mode: multiply;
+      opacity: 0.35;
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+  <!-- Sunny mode: real tree shadow video loop + mix-blend-mode: multiply -->
+  <div id="sunny-shadow">
+    <video autoplay loop muted playsinline disablepictureinpicture>
+      <source src="/tree-shadow.mp4" type="video/mp4">
+    </video>
+  </div>
+  <script>
+    // Apply saved theme immediately (no flash)
+    var savedTheme = localStorage.getItem('morph-theme') || 'dark';
+    document.documentElement.setAttribute('data-theme', savedTheme);
+    var themeColors = { dark: '#0a0a0a', light: '#f5f0eb', sunny: '#f4ede1', brutalist: '#e8e4e0', onyx: '#28241e', clay: '#d8d0c8', terminal: '#000000', noir: '#0a0a0a', stone: '#c8c0b4', rust: '#120e0a' };
+    document.getElementById('meta-theme-color').content = themeColors[savedTheme] || themeColors.dark;
+
+    // Standalone PWA: use screen.height (covers full screen incl. safe areas)
+    // Safari browser: use innerHeight (screen.height > visible area → black gap above)
+    var isStandalone = window.navigator.standalone;
+    var screenH = isStandalone ? window.screen.height : window.innerHeight;
+    document.documentElement.style.setProperty('--real-h', screenH + 'px');
+    document.getElementById('root').style.height = screenH + 'px';
+
+    // Block iOS rubber-band — prevent overscroll at scroll boundaries
+    var _touchStartY = 0;
+    document.addEventListener('touchstart', function(e) {
+      _touchStartY = e.touches[0].clientY;
+    }, { passive: true });
+    document.addEventListener('touchmove', function(e) {
+      var t = e.target;
+      // Always allow touch in input/textarea (cursor, selection)
+      if (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA') return;
+      // Skip overlay elements (sunny-shadow video, paper texture) — they're pointer-events:none but iOS can still target them
+      if (t.closest && t.closest('#sunny-shadow')) return;
+      // Find scrollable ancestor
+      var el = t;
+      while (el && el !== document.body) {
+        var style = window.getComputedStyle(el);
+        if (style.overflowY === 'scroll' || style.overflowY === 'auto') {
+          if (el.scrollHeight > el.clientHeight) {
+            var dy = e.touches[0].clientY - _touchStartY;
+            if ((dy > 0 && el.scrollTop <= 0) || (dy < 0 && el.scrollTop + el.clientHeight >= el.scrollHeight)) {
+              e.preventDefault();
+            }
+            return;
+          }
+        }
+        el = el.parentElement;
+      }
+      e.preventDefault();
+    }, { passive: false });
+
+    // Disable iOS back/forward swipe gesture (left/right edge)
+    // Always block browser native gesture. Session terminal handles swipe-back via React touch events.
+    document.addEventListener('touchstart', function(e) {
+      var x = e.touches[0].clientX;
+      if (x < 25 || x > window.innerWidth - 25) e.preventDefault();
+    }, { passive: false });
+
+    // Lock browser history — prevent back/forward navigation entirely
+    // Push a dummy state so there's nothing to go "back" to
+    history.pushState(null, '', location.href);
+    window.addEventListener('popstate', function() {
+      // Re-push state to trap the user on this page
+      history.pushState(null, '', location.href);
+    });
+
+    // Keyboard handling — NATIVE + OVERLAY (2026-05-30 v2). The viewport meta now
+    // uses `interactive-widget=overlays-content`: the soft keyboard OVERLAYS the
+    // page WITHOUT shrinking the layout viewport. So #root keeps its FULL height and
+    // the bottom nav (TabBar) stays pinned to the real physical screen bottom — the
+    // keyboard just draws on top of it. This is the user's explicit ask: "钉死屏幕
+    // 真实底部，键盘盖住它即可，绝不上移".
+    //
+    // ⚠️ Why we changed off `resizes-content`: that mode shrank the layout viewport,
+    // which lifted the WHOLE column — including the bottom nav — up above the
+    // keyboard ("底部菜单栏跑上去了"). The user does NOT want the nav to move; it
+    // should stay at the bottom and be covered.
+    //
+    // What still needs revealing above the keyboard:
+    //   • Asks/Drafts answer/reject fields → they live in a scroll container, so the
+    //     native scrollIntoView({block:'center'}) in App's useKeyboardPin lifts them.
+    //   • The bottom chat InputBar → not in a scroller, so we publish a `--kb` CSS
+    //     var (= px the keyboard currently covers) and App translates ONLY the
+    //     InputBar up by it. The TabBar gets no transform → stays pinned at bottom.
+    //
+    // `--kb` is computed in coordinate-consistent space (layout innerHeight − visual
+    // viewport height − its offset), clamped: a small residual (safe-area/dynamic
+    // island) is treated as 0 so there's no spurious lift when no keyboard is up.
+    // We do NOT reposition or resize #root anymore — that hand-computed geometry was
+    // the repeated device-only failure (sink / drift). Rollback = restore the
+    // resizes-content meta + the height-shrink block, but don't — that's the nav-lift
+    // the user rejected.
+    function resetFullHeight() {
+      var root = document.getElementById('root');
+      var h = isStandalone ? screenH : window.innerHeight;
+      root.style.height = h + 'px';
+      root.style.position = '';
+      root.style.bottom = '';
+      root.style.top = '';
+    }
+    function updateKbInset() {
+      var vv = window.visualViewport;
+      if (!vv) return;
+      // Layout viewport stays full under overlays-content; the difference is the keyboard.
+      var inset = window.innerHeight - vv.height - vv.offsetTop;
+      if (!(inset > 120)) inset = 0; // ignore safe-area/island noise; a real keyboard is >150px
+      document.documentElement.style.setProperty('--kb', inset + 'px');
+    }
+    if (window.visualViewport) {
+      // resize fires when the keyboard opens/closes; scroll fires as iOS settles the
+      // visual viewport. A transform on the InputBar causes no scroll, so there's no
+      // feedback loop (unlike the old delta-scroll pin that oscillated).
+      window.visualViewport.addEventListener('resize', updateKbInset);
+      window.visualViewport.addEventListener('scroll', updateKbInset);
+      updateKbInset();
+    }
+    // iOS app-switch fix: Safari may report wrong viewport on resume.
+    // Force full-height reset + recompute the keyboard inset when visible again.
+    document.addEventListener('visibilitychange', function() {
+      if (document.visibilityState === 'visible') {
+        setTimeout(function(){ resetFullHeight(); updateKbInset(); }, 50);
+        // iOS sometimes settles viewport after a second delay
+        setTimeout(function(){ resetFullHeight(); updateKbInset(); }, 300);
+      }
+    });
+  </script>
+  <script type="module" src="/src/main.tsx"></script>
+</body>
+</html>

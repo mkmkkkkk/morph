@@ -1,0 +1,35 @@
+# ── Secrets / env ──
+.env
+**/.env
+*.env.local
+relay/data/
+**/vapid.json
+
+# ── Dependencies ──
+node_modules/
+**/node_modules/
+
+# ── Build output ──
+dist/
+**/dist/
+.expo/
+**/.expo/
+build/
+*.tsbuildinfo
+
+# ── Test / runtime artifacts ──
+test-results/
+**/test-results/
+playwright-report/
+**/playwright-report/
+coverage/
+*.log
+nohup.out
+
+# ── OS / editor ──
+.DS_Store
+**/.DS_Store
+*.swp
+*~
+
+app/lib/credentials.local.ts

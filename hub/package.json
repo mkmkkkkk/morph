@@ -1,0 +1,11 @@
+{
+  "name": "morph-hub",
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "start": "node index.js"
+  },
+  "dependencies": {
+    "web-push": "^3.6.7"
+  }
+}

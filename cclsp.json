@@ -1,0 +1,1 @@
+{"servers":[{"extensions":["py","pyi"],"command":["pyright-langserver","--stdio"],"rootDir":"."},{"extensions":["ts","tsx","js","jsx","mjs","cjs"],"command":["typescript-language-server","--stdio"],"rootDir":"."}]}
